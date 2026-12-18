@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">轻墨打印</string>
+
+    <color name="bg">#F4F5F8</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#12141A</color>
+    <color name="ink2">#5F6675</color>
+    <color name="ink3">#9AA0AC</color>
+    <color name="line">#E9EBF0</color>
+    <color name="primary">#1F4FD8</color>
+    <color name="primaryDeep">#12327F</color>
+    <color name="ok">#16A34A</color>
+    <color name="warn">#E8A33D</color>
+    <color name="bad">#DC2626</color>
+
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+    </style>
+
+    <style name="AppTheme.Transparent" parent="AppTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
