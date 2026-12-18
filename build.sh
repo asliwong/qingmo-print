@@ -20,7 +20,7 @@ $BT/aapt2 link -o $OUT/base.apk \
   --manifest $SRC/AndroidManifest.xml \
   --java $OUT/gen \
   --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 5 --version-name 1.5 \
+  --version-code 6 --version-name 1.6 \
   $OUT/compiled/res.zip
 
 echo "[3/6] 编译 Java"
@@ -37,13 +37,14 @@ cp $OUT/base.apk $OUT/unsigned.apk
 $BT/zipalign -f 4 $OUT/unsigned.apk $OUT/aligned.apk
 
 echo "[6/6] 签名"
+KS_PASS=${KS_PASS:-android}
 if [ ! -f $SRC/keystore.jks ]; then
   $JAVA_HOME/bin/keytool -genkeypair -keystore $SRC/keystore.jks -alias qingmo \
     -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass qingmo2026 -keypass qingmo2026 \
+    -storepass "$KS_PASS" -keypass "$KS_PASS" \
     -dname "CN=Qingmo Print, O=Qingmo, C=CN" >/dev/null 2>&1
 fi
-$BT/apksigner sign --ks $SRC/keystore.jks --ks-pass pass:android \
-  --key-pass pass:qingmo2026 --out $APK $OUT/aligned.apk
+$BT/apksigner sign --ks $SRC/keystore.jks --ks-pass pass:"$KS_PASS" \
+  --key-pass pass:"$KS_PASS" --out $APK $OUT/aligned.apk
 $BT/apksigner verify --print-certs $APK | head -3
 echo "✅ $APK  $(du -h $APK | cut -f1)"

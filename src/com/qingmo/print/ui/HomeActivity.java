@@ -1,6 +1,7 @@
 package com.qingmo.print.ui;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -194,9 +195,74 @@ public class HomeActivity extends Activity {
         recentBox.setPadding(Ui.dp(this, 20), 0, Ui.dp(this, 20), 0);
         col.addView(recentBox);
 
+        // ---------- 支持一下 ----------
+        col.addView(donateCard());
+
         // ---------- 底部导航 ----------
         root.addView(bottomNav(), bottomLp());
         return root;
+    }
+
+    /** 自愿打赏入口：不买也能用全部功能，所以放最底下，说清楚是自愿 */
+    private View donateCard() {
+        LinearLayout box = Ui.row(this);
+        box.setBackground(Ui.round(this, 0xFFFFFFFF, 18));
+        box.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(Ui.dp(this, 20), Ui.dp(this, 22), Ui.dp(this, 20), 0);
+        box.setLayoutParams(lp);
+
+        LinearLayout left = Ui.col(this);
+        left.addView(Ui.text(this, "这软件帮你把纸打出来了？", 14.5f, Ui.INK, true));
+        left.addView(Ui.gap(this, 4));
+        left.addView(Ui.text(this, "打不打赏都能用，所有功能一个不少。愿意请我喝杯咖啡就点右边。", 11.5f, Ui.INK3, false));
+        box.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView go = Ui.text(this, "支持一下", 13, 0xFF1F4FD8, true);
+        go.setGravity(Gravity.CENTER);
+        go.setBackground(Ui.round(this, 0xFFEDF1FE, 18));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(Ui.dp(this, 82), Ui.dp(this, 36));
+        glp.leftMargin = Ui.dp(this, 10);
+        box.addView(go, glp);
+
+        box.setOnClickListener(v -> showDonate());
+        Ui.pressable(this, box, 0x14000000);
+        return box;
+    }
+
+    private void showDonate() {
+        LinearLayout c = Ui.col(this);
+        int pad = Ui.dp(this, 22);
+        c.setPadding(pad, Ui.dp(this, 20), pad, Ui.dp(this, 6));
+        c.setBackgroundColor(0xFFFFFFFF);
+
+        TextView t = Ui.text(this, "请我喝杯咖啡", 17, Ui.INK, true);
+        t.setGravity(Gravity.CENTER);
+        c.addView(t);
+        c.addView(Ui.gap(this, 6));
+        TextView s = Ui.text(this, "纯自愿，不再解锁任何东西——功能本来就全给了。", 12f, Ui.INK3, false);
+        s.setGravity(Gravity.CENTER);
+        c.addView(s);
+        c.addView(Ui.gap(this, 14));
+
+        ImageView qr = new ImageView(this);
+        qr.setImageResource(R.drawable.donate_qr);
+        qr.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 232), Ui.dp(this, 232));
+        qlp.gravity = Gravity.CENTER_HORIZONTAL;
+        c.addView(qr, qlp);
+        c.addView(Ui.gap(this, 12));
+
+        TextView tip = Ui.text(this, "微信「扫一扫」扫这张码就行。\n一分不给也照用，别有心理负担。", 11.5f, Ui.INK3, false);
+        tip.setGravity(Gravity.CENTER);
+        c.addView(tip);
+
+        new AlertDialog.Builder(this)
+                .setView(c)
+                .setPositiveButton("关闭", null)
+                .show();
     }
 
     private LinearLayout.LayoutParams weightLp(int left, int top, int right) {
