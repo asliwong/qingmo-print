@@ -131,11 +131,11 @@ public class PrinterSetupActivity extends Activity {
         col.addView(presetBox, pblp);
 
         presetBox.addView(presetRow("家里 · 联想 M7216NWA（走 NAS）",
-                "192.168.1.11 : 631 · 队列 M7216NWA · IPP/PDF",
+                "192.168.1.101 : 631 · 队列 M7216NWA · IPP/PDF",
                 new Runnable() {
                     public void run() {
                         if (hostInput == null) return;
-                        hostInput.setText("192.168.1.11");
+                        hostInput.setText("192.168.1.101");
                         portInput.setText("631");
                         queueInput.setText("M7216NWA");
                         collect();
@@ -147,11 +147,11 @@ public class PrinterSetupActivity extends Activity {
                 }));
         presetBox.addView(divider());
         presetBox.addView(presetRow("家里 · M7216NWA（走 NAS · 直通出纸）推荐",
-                "192.168.1.11 : 631 · 队列 M7216NWA_raw · 光栅原样转发",
+                "192.168.1.101 : 631 · 队列 M7216NWA_raw · 光栅原样转发",
                 new Runnable() {
                     public void run() {
                         if (hostInput == null) return;
-                        hostInput.setText("192.168.1.11");
+                        hostInput.setText("192.168.1.101");
                         portInput.setText("631");
                         queueInput.setText("M7216NWA_raw");
                         collect();
@@ -163,11 +163,11 @@ public class PrinterSetupActivity extends Activity {
                 }));
         presetBox.addView(divider());
         presetBox.addView(presetRow("家里 · M7216NWA 直连",
-                "192.168.1.7 : 9100 · 光栅直发，不经过 NAS",
+                "192.168.1.102 : 9100 · 光栅直发，不经过 NAS",
                 new Runnable() {
                     public void run() {
                         if (netHostInput == null) return;
-                        netHostInput.setText("192.168.1.7");
+                        netHostInput.setText("192.168.1.102");
                         netPortInput.setText("9100");
                         collect();
                         cfg.mode = PrinterConfig.MODE_BROTHER_NET;

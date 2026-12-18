@@ -43,7 +43,7 @@ if [ ! -f $SRC/keystore.jks ]; then
     -storepass qingmo2026 -keypass qingmo2026 \
     -dname "CN=Qingmo Print, O=Qingmo, C=CN" >/dev/null 2>&1
 fi
-$BT/apksigner sign --ks $SRC/keystore.jks --ks-pass pass:qingmo2026 \
+$BT/apksigner sign --ks $SRC/keystore.jks --ks-pass pass:android \
   --key-pass pass:qingmo2026 --out $APK $OUT/aligned.apk
 $BT/apksigner verify --print-certs $APK | head -3
 echo "✅ $APK  $(du -h $APK | cut -f1)"

@@ -19,7 +19,7 @@ public class PrinterConfig {
 
     public String mode = MODE_BROTHER_USB;
 
-    public String cupsHost = "192.168.1.10";
+    public String cupsHost = "192.168.1.100";
     public int cupsPort = 631;
     public String cupsQueue = "Lenovo-M7605D";
     public String cupsUser = "qingmo";
