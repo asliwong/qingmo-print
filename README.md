@@ -2,7 +2,11 @@
 
 **一个免费的安卓打印软件：手机直接把活发给打印机，中间不需要一台电脑。**
 
+<img src="docs/home.png" width="300" alt="轻墨打印首页：Word / PDF / 图片 / 新建文档"> <img src="docs/printer-settings.png" width="300" alt="打印机设置：USB 直连、路由器 raw 9100、NAS CUPS 631">
+
 家里那台只会插 USB 的老打印机，不用换、不用装驱动、不用把文件先传到某台电脑上——手机选文件、点打印、出纸。文件不出你家局域网，不上云，不要账号，没有广告，没有会员。
+
+> 关键词：安卓 打印 App · 手机直连打印机 · IPP · CUPS · raw 9100 · 兄弟 Brother GDI 机型 · 联想 M7216NWA · 不用开电脑 · 开源免费
 
 ---
 
