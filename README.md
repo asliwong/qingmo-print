@@ -59,7 +59,7 @@
 
 ## 下载安装
 
-- 现成安装包就在仓库根目录：**`qingmo-print.apk`**（点开 → 右上 `Download raw file`），传到手机安装。这个文件始终是**最新版**（当前 v1.7）；历史版本在右侧 **Releases** 里。
+- 现成安装包：右侧 **Releases** 里的 `qingmo-print-v1.7.apk`；仓库根目录也放了一份同样内容的 `qingmo-print.apk`（点开 → 右上 `Download raw file`），两处都是最新版。
 - 第一次装会提示"未知来源应用"，允许即可。
 - 装完打开，先在「打印机设置」里选连接方式（USB / 网络 / CUPS），填好地址，点测试页——能出纸就通了。
 
