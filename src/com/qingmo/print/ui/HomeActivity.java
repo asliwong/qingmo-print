@@ -198,6 +198,15 @@ public class HomeActivity extends Activity {
         // ---------- 支持一下 ----------
         col.addView(donateCard());
 
+        // ---------- 版本行 ----------
+        TextView verText = Ui.text(this, versionLine(), 11, Ui.INK3, false);
+        verText.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vlp.topMargin = Ui.dp(this, 16);
+        vlp.bottomMargin = Ui.dp(this, 8);
+        col.addView(verText, vlp);
+
         // ---------- 底部导航 ----------
         root.addView(bottomNav(), bottomLp());
         return root;
@@ -263,6 +272,18 @@ public class HomeActivity extends Activity {
                 .setView(c)
                 .setPositiveButton("关闭", null)
                 .show();
+    }
+
+    /** 页脚版本行：版本号从安装包读，不在代码里写死，省得改版本忘了改字 */
+    private String versionLine() {
+        String v = "";
+        try {
+            android.content.pm.PackageInfo pi =
+                    getPackageManager().getPackageInfo(getPackageName(), 0);
+            v = pi.versionName == null ? "" : pi.versionName;
+        } catch (Exception ignored) {
+        }
+        return (v.isEmpty() ? "" : "v" + v + "  ·  ") + "全功能免费 · 开源 MIT";
     }
 
     private LinearLayout.LayoutParams weightLp(int left, int top, int right) {
