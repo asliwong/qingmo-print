@@ -27,6 +27,9 @@ public class PrinterConfig {
     public String netHost = "192.168.1.1";
     public int netPort = 9100;
 
+    /** 机型表里的 id（见 PrinterModels），只影响显示与默认 dpi */
+    public String modelId = PrinterModels.defaultId();
+
     public int dpi = 300;
     public int brotherDpi = 300;
     public int copies = 1;
@@ -49,6 +52,7 @@ public class PrinterConfig {
         x.cupsUser = sp.getString("cupsUser", "qingmo");
         x.netHost = sp.getString("netHost", x.netHost);
         x.netPort = sp.getInt("netPort", 9100);
+        x.modelId = sp.getString("modelId", PrinterModels.defaultId());
         x.dpi = sp.getInt("dpi", 300);
         x.brotherDpi = sp.getInt("brotherDpi", 300);
         x.copies = sp.getInt("copies", 1);
@@ -69,6 +73,7 @@ public class PrinterConfig {
                 .putString("cupsUser", cupsUser)
                 .putString("netHost", netHost)
                 .putInt("netPort", netPort)
+                .putString("modelId", modelId)
                 .putInt("dpi", dpi)
                 .putInt("brotherDpi", brotherDpi)
                 .putInt("copies", copies)
@@ -78,6 +83,11 @@ public class PrinterConfig {
                 .putInt("usbProduct", usbProduct)
                 .putString("usbTitle", usbTitle)
                 .apply();
+    }
+
+    /** 当前选中的机型显示名 */
+    public String modelName() {
+        return PrinterModels.byId(modelId).name;
     }
 
     public boolean isBrother() {

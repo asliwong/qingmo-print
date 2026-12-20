@@ -1,6 +1,7 @@
 package com.qingmo.print.ui;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -22,6 +23,7 @@ import com.qingmo.print.core.CupsPrinter;
 import com.qingmo.print.core.Doc;
 import com.qingmo.print.core.DocStore;
 import com.qingmo.print.core.PrinterConfig;
+import com.qingmo.print.core.PrinterModels;
 import com.qingmo.print.core.PrinterStatus;
 import com.qingmo.print.core.UsbPrinter;
 import com.qingmo.print.util.Ui;
@@ -36,6 +38,7 @@ public class PrinterSetupActivity extends Activity {
     private EditText netHostInput, netPortInput;
     private LinearLayout usbBox;
     private LinearLayout dpiRow;
+    private LinearLayout modelBox;
 
     private TextView stTitle, stDetail, stReason, stTime;
     private View stDot;
@@ -120,6 +123,17 @@ public class PrinterSetupActivity extends Activity {
         ttlp.topMargin = Ui.dp(this, 4);
         stCard.addView(stTime, ttlp);
 
+        // ---- 机型 ----
+        col.addView(sectionLabel("机型（吃这套光栅流的机器）"));
+        modelBox = Ui.col(this);
+        modelBox.setBackground(Ui.round(this, Ui.CARD, 18));
+        modelBox.setPadding(Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4));
+        LinearLayout.LayoutParams mblp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mblp.topMargin = Ui.dp(this, 8);
+        col.addView(modelBox, mblp);
+        refreshModelRow();
+
         // ---- 常用预设 ----
         col.addView(sectionLabel("常用预设（点一下就配好）"));
         LinearLayout presetBox = Ui.col(this);
@@ -140,8 +154,11 @@ public class PrinterSetupActivity extends Activity {
                         queueInput.setText("M7216NWA");
                         collect();
                         cfg.mode = PrinterConfig.MODE_CUPS;
+                        cfg.modelId = "lenovo_m7216nwa";
+                        cfg.brotherDpi = 600;
                         cfg.save(PrinterSetupActivity.this);
                         refreshModes();
+                        refreshModelRow();
                         Ui.toast(PrinterSetupActivity.this, "已切到家里 NAS 打印，点测试页验证");
                     }
                 }));
@@ -156,8 +173,11 @@ public class PrinterSetupActivity extends Activity {
                         queueInput.setText("M7216NWA_raw");
                         collect();
                         cfg.mode = PrinterConfig.MODE_BROTHER_CUPS;
+                        cfg.modelId = "lenovo_m7216nwa";
+                        cfg.brotherDpi = 600;
                         cfg.save(PrinterSetupActivity.this);
                         refreshModes();
+                        refreshModelRow();
                         Ui.toast(PrinterSetupActivity.this, "已切到 NAS 直通，NAS 只转发不转码");
                     }
                 }));
@@ -171,8 +191,11 @@ public class PrinterSetupActivity extends Activity {
                         netPortInput.setText("9100");
                         collect();
                         cfg.mode = PrinterConfig.MODE_BROTHER_NET;
+                        cfg.modelId = "lenovo_m7216nwa";
+                        cfg.brotherDpi = 600;
                         cfg.save(PrinterSetupActivity.this);
                         refreshModes();
+                        refreshModelRow();
                         Ui.toast(PrinterSetupActivity.this, "已切到打印机直连 9100");
                     }
                 }));
@@ -182,8 +205,11 @@ public class PrinterSetupActivity extends Activity {
                 new Runnable() {
                     public void run() {
                         cfg.mode = PrinterConfig.MODE_BROTHER_USB;
+                        cfg.modelId = "lenovo_m7605d";
+                        cfg.brotherDpi = 600;
                         cfg.save(PrinterSetupActivity.this);
                         refreshModes();
+                        refreshModelRow();
                         Ui.toast(PrinterSetupActivity.this, "已切到 USB 直连，插上 OTG 线就能打");
                     }
                 }));
@@ -308,15 +334,46 @@ public class PrinterSetupActivity extends Activity {
         refreshDpi();
 
         TextView note = Ui.text(this,
-                "M7605D 是兄弟代工的 GDI 机型，认 PJL/PCL 光栅流。"
+                "兄弟代工的 GDI 机型认的是 PJL/PCL 光栅流，不是某个型号的专属命令。"
                         + "本 APP 内置了这套编码器（移植自 brlaser，已做逐字节校验），"
-                        + "所以「USB 直连」和「路由器转发」都能直接出纸，不需要电脑、不需要 NAS。",
+                        + "所以同一套协议族的机器都能直接出纸：标「已实测」的是我手上真打过的，"
+                        + "其余来自 brlaser 官方「已报告可用」清单，同协议但没逐台验证。"
+                        + "彩色激光、惠普/佳能/爱普生的 GDI 是另外的协议，这份表覆盖不到。",
                 11.5f, Ui.INK3, false);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nlp.topMargin = Ui.dp(this, 22);
         col.addView(note, nlp);
         return root;
+    }
+
+    // ---- 机型 ----
+    private void refreshModelRow() {
+        if (modelBox == null) return;
+        modelBox.removeAllViews();
+        PrinterModels.Model m = PrinterModels.byId(cfg.modelId);
+        modelBox.addView(presetRow("机型：" + m.name,
+                m.sub + " · 最高 " + m.maxDpi + "dpi（点这里换）",
+                () -> showModelPicker()));
+    }
+
+    private void showModelPicker() {
+        final List<PrinterModels.Model> list = PrinterModels.list();
+        final String[] names = new String[list.size()];
+        for (int i = 0; i < list.size(); i++) names[i] = list.get(i).label();
+        new AlertDialog.Builder(this)
+                .setTitle("你插着的是哪台？")
+                .setItems(names, (d, which) -> {
+                    PrinterModels.Model m = list.get(which);
+                    cfg.modelId = m.id;
+                    cfg.brotherDpi = m.maxDpi >= 600 ? 600 : 300;
+                    cfg.save(this);
+                    refreshModelRow();
+                    refreshDpi();
+                    Ui.toast(this, "已选 " + m.name + "（" + cfg.brotherDpi + "dpi）");
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private void refreshModes() {
@@ -629,19 +686,19 @@ public class PrinterSetupActivity extends Activity {
                 java.util.Locale.CHINA);
         String model;
         if (PrinterConfig.MODE_BROTHER_CUPS.equals(cfg.mode)) {
-            model = "联想 M7216NWA（经 NAS " + cfg.cupsHost + ":" + cfg.cupsPort
+            model = cfg.modelName() + "（经 NAS " + cfg.cupsHost + ":" + cfg.cupsPort
                     + " 队列 " + cfg.cupsQueue + " · 光栅直通）";
         } else if (PrinterConfig.MODE_CUPS.equals(cfg.mode)) {
-            model = "联想 M7216NWA（经 NAS " + cfg.cupsHost + ":" + cfg.cupsPort
+            model = cfg.modelName() + "（经 NAS " + cfg.cupsHost + ":" + cfg.cupsPort
                     + " 队列 " + cfg.cupsQueue + "）";
         } else if (PrinterConfig.MODE_BROTHER_NET.equals(cfg.mode)) {
-            model = "网络直连 " + cfg.netHost + ":" + cfg.netPort + "（兄弟光栅协议）";
+            model = cfg.modelName() + " · 网络直连 " + cfg.netHost + ":" + cfg.netPort + "（兄弟光栅协议）";
         } else if (PrinterConfig.MODE_SYSTEM.equals(cfg.mode)) {
             model = "手机系统打印服务";
         } else {
-            model = "Lenovo M7605D（USB 直连 · 兄弟光栅协议）";
+            model = cfg.modelName() + "（USB 直连 · 兄弟光栅协议）";
         }
-        d.html = "<p><b>轻墨打印 · 测试页 v1.5</b></p>"
+        d.html = "<p><b>轻墨打印 · 测试页 v1.7</b></p>"
                 + "<p>你能看到这张纸，说明通道是通的。</p>"
                 + "<p>打印机：" + model + "</p>"
                 + "<p>时间：" + sdf.format(new java.util.Date()) + "</p>"
